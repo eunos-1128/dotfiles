@@ -6,7 +6,6 @@ use builtin
 use github.com/zzamboni/elvish-themes/chain
 chain:init
 
-if (has-external screenfetch) { screenfetch }
 
 # ls aliases
 fn ls {|@a| e:ls --color=auto $@a }

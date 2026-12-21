@@ -24,7 +24,7 @@ The installer creates the expected symlinks in `$HOME` and backs up existing reg
 
 Use `./install.sh --check` to show missing or outdated links without changing anything.
 
-Machine-specific tools are loaded only when they are installed. Examples include Conda, Mamba, Juliaup, Rye, Cargo, Pixi, Zi, and fastfetch.
+Machine-specific tools are loaded only when they are installed. Examples include Conda, Mamba, Juliaup, Cargo, Pixi, and fastfetch.
 
 Machine-specific shell settings can be kept outside this repository:
 

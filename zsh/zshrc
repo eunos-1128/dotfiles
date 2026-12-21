@@ -163,14 +163,6 @@ if [[ -f "$HOME/.cargo/env" ]]; then
     source "$HOME/.cargo/env"
 fi
 
-if [[ -n "${ADFRSUITE_HOME:-}" && -d "$ADFRSUITE_HOME/bin" ]]; then
-    export PATH="$ADFRSUITE_HOME/bin:$PATH"
-fi
-
-if [[ -f "$HOME/.rye/env" ]]; then
-    source "$HOME/.rye/env"
-fi
-
 if (( $+commands[conda] )); then
     eval "$(conda shell.zsh hook 2>/dev/null)" || true
 elif [[ -n "${CONDA_EXE:-}" && -f "${CONDA_EXE:h:h}/etc/profile.d/conda.sh" ]]; then
@@ -181,21 +173,6 @@ if (( $+commands[micromamba] )); then
     eval "$(micromamba shell hook --shell zsh 2>/dev/null)" || true
 elif [[ -f "$HOME/micromamba/etc/profile.d/mamba.sh" ]]; then
     source "$HOME/micromamba/etc/profile.d/mamba.sh"
-fi
-
-if [[ -f "$HOME/.zi/bin/zi.zsh" ]]; then
-    source "$HOME/.zi/bin/zi.zsh"
-    autoload -Uz _zi
-    (( ${+_comps} )) && _comps[zi]=_zi
-    zicompinit
-fi
-
-if command -v perl >/dev/null 2>&1 && [[ -d "$HOME/.perl5/lib/perl5" ]]; then
-    eval "$(perl -I"$HOME/.perl5/lib/perl5" -Mlocal::lib="$HOME/.perl5")"
-    export PERL_MM_OPT="INSTALL_BASE=$HOME/.perl5"
-    export PERL_MB_OPT="--install_base $HOME/.perl5"
-    export PERL5LIB="$HOME/.perl5/lib/perl5:${PERL5LIB:-}"
-    export PATH="$HOME/.perl5/bin:$PATH"
 fi
 
 if (( $+commands[fastfetch] )); then

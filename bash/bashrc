@@ -146,10 +146,6 @@ elif [ -n "${CONDA_EXE:-}" ] && [ -f "${CONDA_EXE%/bin/conda}/etc/profile.d/cond
     . "${CONDA_EXE%/bin/conda}/etc/profile.d/conda.sh"
 fi
 
-if [ -n "${ADFRSUITE_HOME:-}" ] && [ -d "$ADFRSUITE_HOME/bin" ]; then
-    export PATH="$ADFRSUITE_HOME/bin:$PATH"
-fi
-
 if command -v fastfetch >/dev/null 2>&1; then
     fastfetch
 fi
