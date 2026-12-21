@@ -1,6 +1,6 @@
 # Dotfiles
 
-A personal collection of configuration files for various development tools and applications. This repository helps maintain consistent settings across different environments and makes it easy to set up new development machines quickly.
+A personal collection of portable configuration files for shells and development tools. The installer uses explicit destination mappings instead of guessing based on directory names.
 
 ## What's Included
 
@@ -14,33 +14,21 @@ This repository contains configuration files for:
 
 ## Installation
 
-The installation process is simple:
+```shell
+git clone https://github.com/eunos-1128/dotfiles.git
+cd dotfiles
+./install.sh
+```
 
-1. Clone this repository:
-   ```shell
-   git clone https://github.com/yourusername/dotfiles.git
-   ```
+The installer creates the expected symlinks in `$HOME` and backs up existing regular files or directories as `*.backup-YYYYMMDD-HHMMSS`. Re-running the installer leaves correct symlinks unchanged.
 
-2. Run the installation script:
-   ```shell
-   cd dotfiles
-   chmod +x install.sh
-   ./install.sh
-   ```
-
-The installer will:
-- Create symbolic links from the dotfiles to your home directory
-- Back up any existing configuration files
-- Set up a startup script that loads all necessary configurations
+Machine-specific tools are loaded only when they are installed. Examples include Conda, Mamba, Juliaup, Rye, Cargo, Pixi, Zi, and fastfetch.
 
 ## Usage in GitHub Codespaces
 
-This repository is optimized for use with GitHub Codespaces. When you create a new Codespace, these dotfiles will automatically be applied to your environment.
+GitHub Codespaces can run `install.sh` automatically as a dotfiles installer. The script does not depend on the repository being stored at a fixed path.
 
 ## Customization
 
-Feel free to customize the dotfiles to match your preferences:
-
-1. Modify any configuration file in the repository
-2. Run `./install.sh` again to update the symbolic links
+Modify configuration files in this repository, then run `./install.sh` again to refresh the symlinks.
 
