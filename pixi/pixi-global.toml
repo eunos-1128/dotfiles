@@ -118,11 +118,6 @@ channels = ["conda-forge"]
 dependencies = { ruff = "*" }
 exposed = { ruff = "ruff" }
 
-[envs.perl]
-channels = ["conda-forge"]
-dependencies = { perl = "*" }
-exposed = { ptar = "ptar", shasum = "shasum", xsubpp = "xsubpp", corelist = "corelist", cpan = "cpan", enc2xs = "enc2xs", encguess = "encguess", h2ph = "h2ph", h2xs = "h2xs", instmodsh = "instmodsh", json_pp = "json_pp", libnetcfg = "libnetcfg", perl = "perl", "perl5.32.1" = "perl5.32.1", perlbug = "perlbug", perldoc = "perldoc", perlivp = "perlivp", perlthanks = "perlthanks", piconv = "piconv", pl2pm = "pl2pm", pod2html = "pod2html", pod2man = "pod2man", pod2text = "pod2text", pod2usage = "pod2usage", prove = "prove", ptardiff = "ptardiff", splain = "splain", zipdetails = "zipdetails", podchecker = "podchecker", ptargrep = "ptargrep", streamzip = "streamzip" }
-
 [envs.gtop]
 channels = ["conda-forge"]
 dependencies = { gtop = "*" }
@@ -326,11 +321,6 @@ exposed = { dockq = "dockq" }
 channels = ["conda-forge"]
 dependencies = { zsh = "*" }
 exposed = { zsh = "zsh", "zsh-5.9" = "zsh-5.9" }
-
-[envs.screenfetch]
-channels = ["conda-forge"]
-dependencies = { screenfetch = "*" }
-exposed = { screenfetch = "screenfetch" }
 
 [envs.bfg]
 channels = ["conda-forge"]
