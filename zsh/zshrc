@@ -36,8 +36,6 @@ alias v='vim'
 alias vi='vim'
 alias mss='mysql.server start'
 alias so='source'
-alias be='bundle exec'
-alias ber='bundle exec ruby'
 
 # エイリアス: git 系
 alias g='git'

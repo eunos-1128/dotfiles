@@ -16,10 +16,3 @@ end
 if type -q micromamba
     micromamba shell hook --shell fish | source
 end
-
-# asdf
-if test -f "$HOMEBREW_PREFIX/opt/asdf/libexec/asdf.fish"
-    source "$HOMEBREW_PREFIX/opt/asdf/libexec/asdf.fish"
-else if test -d "$HOME/.asdf"
-    source "$HOME/.asdf/asdf.fish"
-end
