@@ -107,6 +107,10 @@ if [ -f ~/.bash_aliases ]; then
     . ~/.bash_aliases
 fi
 
+if [ -f ~/.bash_functions ]; then
+    . ~/.bash_functions
+fi
+
 # enable programmable completion features (you don't need to enable
 # this, if it's already enabled in /etc/bash.bashrc and /etc/profile
 # sources /etc/bash.bashrc).
@@ -118,44 +122,30 @@ if ! shopt -oq posix; then
   fi
 fi
 
-PATH="/home/uenom/.local/bin:$PATH"
+export PATH="$HOME/.local/bin:$PATH"
 
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/home/uenom/miniconda3/bin/conda' 'shell.bash' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
-else
-    if [ -f "/home/uenom/miniconda3/etc/profile.d/conda.sh" ]; then
-        . "/home/uenom/miniconda3/etc/profile.d/conda.sh"
-    else
-        export PATH="/home/uenom/miniconda3/bin:$PATH"
-    fi
+if [ -f "$HOME/.cargo/env" ]; then
+    . "$HOME/.cargo/env"
 fi
-unset __conda_setup
 
-if [ -f "/home/uenom/miniconda3/etc/profile.d/mamba.sh" ]; then
-    . "/home/uenom/miniconda3/etc/profile.d/mamba.sh"
+if [ -d "$HOME/.pixi/bin" ]; then
+    export PATH="$HOME/.pixi/bin:$PATH"
 fi
-# <<< conda initialize <<<
 
-#export LD_LIBRARY_PATH=/path/to/conda/boost:$LD_LIBRARY_PATH
+if [ -d "$HOME/.juliaup/bin" ]; then
+    export PATH="$HOME/.juliaup/bin:$PATH"
+fi
 
-export PATH="/home/uenom/ADFRsuite-1.1dev/ADFRsuite_x86_64Linux_1.1dev/ADFRsuite-1.1dev/bin:$PATH"
+if command -v conda >/dev/null 2>&1; then
+    eval "$(conda shell.bash hook 2>/dev/null)" || true
+elif [ -n "${CONDA_EXE:-}" ] && [ -f "${CONDA_EXE%/bin/conda}/etc/profile.d/conda.sh" ]; then
+    . "${CONDA_EXE%/bin/conda}/etc/profile.d/conda.sh"
+fi
 
-# >>> juliaup initialize >>>
+if [ -n "${ADFRSUITE_HOME:-}" ] && [ -d "$ADFRSUITE_HOME/bin" ]; then
+    export PATH="$ADFRSUITE_HOME/bin:$PATH"
+fi
 
-# !! Contents within this block are managed by juliaup !!
-
-case ":$PATH:" in
-    *:/home/uenom/.juliaup/bin:*)
-        ;;
-
-    *)
-        export PATH=/home/uenom/.juliaup/bin${PATH:+:${PATH}}
-        ;;
-esac
-
-# <<< juliaup initialize <<<
-
-fastfetch
+if command -v fastfetch >/dev/null 2>&1; then
+    fastfetch
+fi
