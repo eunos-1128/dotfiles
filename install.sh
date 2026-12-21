@@ -4,6 +4,15 @@ set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 BACKUP_SUFFIX="$(date '+%Y%m%d-%H%M%S')"
+CHECK_ONLY=false
+CHECK_FAILED=false
+
+if [[ "${1:-}" == "--check" ]]; then
+    CHECK_ONLY=true
+elif [[ $# -gt 0 ]]; then
+    echo "Usage: $0 [--check]" >&2
+    exit 2
+fi
 
 GREEN='\033[0;32m'
 YELLOW='\033[1;33m'
@@ -30,15 +39,26 @@ link_file() {
         return
     fi
 
-    mkdir -p "$(dirname "$destination")"
+    if [[ "$CHECK_ONLY" == true ]] && [[ ! -e "$destination" && ! -L "$destination" ]]; then
+        printf "${YELLOW}Not linked:${NC} %s -> %s\n" "$destination" "$source"
+        CHECK_FAILED=true
+        return
+    fi
+
     if [[ -e "$destination" || -L "$destination" ]]; then
         if [[ -L "$destination" ]] && [[ "$(readlink "$destination")" == "$source" ]]; then
             printf "${GREEN}Already linked:${NC} %s\n" "$destination"
             return
         fi
+        if [[ "$CHECK_ONLY" == true ]]; then
+            printf "${YELLOW}Needs update:${NC} %s\n" "$destination"
+            CHECK_FAILED=true
+            return
+        fi
         backup_and_remove "$destination"
     fi
 
+    mkdir -p "$(dirname "$destination")"
     ln -s "$source" "$destination"
     printf "${GREEN}Linked:${NC} %s -> %s\n" "$destination" "$source"
 }
@@ -52,7 +72,11 @@ link_directory() {
     fi
 }
 
-echo -e "${GREEN}Installing dotfiles...${NC}"
+if [[ "$CHECK_ONLY" == true ]]; then
+    echo -e "${YELLOW}Checking dotfiles links...${NC}"
+else
+    echo -e "${GREEN}Installing dotfiles...${NC}"
+fi
 
 # Shells
 link_file "$DOTFILES_DIR/bash/bashrc" "$HOME/.bashrc"
@@ -73,6 +97,7 @@ link_file "$DOTFILES_DIR/editorconfig/editorconfig" "$HOME/.editorconfig"
 
 # Version control and package tools
 link_file "$DOTFILES_DIR/git/gitconfig" "$HOME/.gitconfig"
+link_file "$DOTFILES_DIR/git/gitignore" "$HOME/.gitignore"
 link_file "$DOTFILES_DIR/mercurial/hgignore" "$HOME/.hgignore"
 link_file "$DOTFILES_DIR/conda/condarc" "$HOME/.condarc"
 link_directory "$DOTFILES_DIR/pixi" "$HOME/.config/pixi"
@@ -98,11 +123,17 @@ else
     )
 fi
 for vscode_config_dir in "${vscode_config_dirs[@]}"; do
-    if [[ -d "$vscode_config_dir" || -n "${VSCODE_IPC_HOOK_CLI:-}" ]]; then
+    if [[ -d "$vscode_config_dir" ]]; then
         link_file "$DOTFILES_DIR/vscode/markdown-pdf.css" "$vscode_config_dir/markdown-pdf.css"
     fi
 done
 
-mkdir -p "$HOME/.local/bin" "$HOME/.ssh" "$HOME/.julia" "$HOME/.jupyter"
-
-echo -e "${GREEN}Dotfiles installation complete!${NC}"
+if [[ "$CHECK_ONLY" != true ]]; then
+    mkdir -p "$HOME/.local/bin" "$HOME/.ssh" "$HOME/.julia" "$HOME/.jupyter"
+    echo -e "${GREEN}Dotfiles installation complete!${NC}"
+else
+    if [[ "$CHECK_FAILED" == true ]]; then
+        exit 1
+    fi
+    echo -e "${GREEN}Dotfiles links are up to date.${NC}"
+fi

@@ -22,7 +22,15 @@ cd dotfiles
 
 The installer creates the expected symlinks in `$HOME` and backs up existing regular files or directories as `*.backup-YYYYMMDD-HHMMSS`. Re-running the installer leaves correct symlinks unchanged.
 
+Use `./install.sh --check` to show missing or outdated links without changing anything.
+
 Machine-specific tools are loaded only when they are installed. Examples include Conda, Mamba, Juliaup, Rye, Cargo, Pixi, Zi, and fastfetch.
+
+Machine-specific shell settings can be kept outside this repository:
+
+- Bash: `~/.bashrc.local`
+- Zsh: `~/.zshrc.local`
+- Fish: `~/.config/fish/config.local.fish`
 
 ## Usage in GitHub Codespaces
 
