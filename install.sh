@@ -85,7 +85,23 @@ link_file "$DOTFILES_DIR/wget/wgetrc" "$HOME/.wgetrc"
 
 # Application-specific tools
 link_file "$DOTFILES_DIR/pymol/pymolrc" "$HOME/.pymol/pymolrc"
-link_file "$DOTFILES_DIR/vscode/markdown-pdf.css" "$HOME/.config/Code/User/markdown-pdf.css"
+if [[ "$(uname -s)" == "Darwin" ]]; then
+    vscode_config_dirs=(
+        "$HOME/Library/Application Support/Code/User"
+        "$HOME/Library/Application Support/Code - Insiders/User"
+    )
+else
+    xdg_config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
+    vscode_config_dirs=(
+        "$xdg_config_home/Code/User"
+        "$xdg_config_home/Code - Insiders/User"
+    )
+fi
+for vscode_config_dir in "${vscode_config_dirs[@]}"; do
+    if [[ -d "$vscode_config_dir" || -n "${VSCODE_IPC_HOOK_CLI:-}" ]]; then
+        link_file "$DOTFILES_DIR/vscode/markdown-pdf.css" "$vscode_config_dir/markdown-pdf.css"
+    fi
+done
 
 mkdir -p "$HOME/.local/bin" "$HOME/.ssh" "$HOME/.julia" "$HOME/.jupyter"
 
