@@ -2,16 +2,11 @@ import os
 
 set internal_gui_width, 800
 
-# Import Pymol ScrIpt COllection (PSICO)
-psico_path = os.path.expanduser("~/.local/lib/pymol-psico")
-if not os.path.exists(psico_path):
-    os.makedirs(psico_path, exist_ok=True)
-    os.system('git clone https://github.com/speleo3/pymol-psico.git ' + psico_path)
-    print("PSICO successfully cloned")
-else:
-    # Update if directory already exists
-    os.system('cd ' + psico_path + ' && git pull')
-    print("PSICO successfully updated")
-
-sys.path.append(psico_path)
-import psico.fullinit
+# Import Pymol Script Collection (PSICO) only when it is already installed.
+psico_path = os.environ.get(
+    "PSICO_PATH",
+    os.path.expanduser("~/.local/lib/pymol-psico"),
+)
+if os.path.isdir(psico_path):
+    sys.path.append(psico_path)
+    import psico.fullinit
