@@ -2,40 +2,45 @@ if status --is-interactive
    fastfetch
 end
 
-# set PATH so it includes user's private bin if it exists
-set -g fish_user_paths "/usr/local/sbin" "$HOME/.pixi/bin" $fish_user_paths
+# set PATH so it includes user and tool-specific bin directories
+fish_add_path "$HOME/.local/bin" "$HOME/.pixi/bin" /usr/local/sbin
+
+if type -q conda
+    conda shell.fish hook | source
+end
+
+if type -q micromamba
+    micromamba shell hook --shell fish | source
+end
 
 # asdf
-source /usr/local/opt/asdf/libexec/asdf.fish
-
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-if test -f /usr/local/Caskroom/miniforge/base/bin/conda
-    eval /usr/local/Caskroom/miniforge/base/bin/conda "shell.fish" "hook" $argv | source
-else
-    if test -f "/usr/local/Caskroom/miniforge/base/etc/fish/conf.d/conda.fish"
-        . "/usr/local/Caskroom/miniforge/base/etc/fish/conf.d/conda.fish"
-    else
-        set -x PATH "/usr/local/Caskroom/miniforge/base/bin" $PATH
-    end
+if test -f "$HOMEBREW_PREFIX/opt/asdf/libexec/asdf.fish"
+    source "$HOMEBREW_PREFIX/opt/asdf/libexec/asdf.fish"
+else if test -d "$HOME/.asdf"
+    source "$HOME/.asdf/asdf.fish"
 end
 
-if test -f "/usr/local/Caskroom/miniforge/base/etc/fish/conf.d/mamba.fish"
-    source "/usr/local/Caskroom/miniforge/base/etc/fish/conf.d/mamba.fish"
+# Windsurf
+if test -d "$HOME/.codeium/windsurf/bin"
+    fish_add_path "$HOME/.codeium/windsurf/bin"
 end
-# <<< conda initialize <<<
 
-# Added by Windsurf
-fish_add_path /Users/masa_u/.codeium/windsurf/bin
-set -gx VOLTA_HOME "$HOME/.volta"
-set -gx PATH "$VOLTA_HOME/bin" $PATH
+# Volta
+if test -d "$HOME/.volta/bin"
+    set -gx VOLTA_HOME "$HOME/.volta"
+    fish_add_path "$VOLTA_HOME/bin"
+end
 
 # pnpm
-set -gx PNPM_HOME "/Users/masa_u/Library/pnpm"
-if not string match -q -- $PNPM_HOME $PATH
-  set -gx PATH "$PNPM_HOME" $PATH
+if test -n "$PNPM_HOME"
+    fish_add_path "$PNPM_HOME"
+else if test -d "$HOME/.local/share/pnpm"
+    set -gx PNPM_HOME "$HOME/.local/share/pnpm"
+    fish_add_path "$PNPM_HOME"
+else if test -d "$HOME/Library/pnpm"
+    set -gx PNPM_HOME "$HOME/Library/pnpm"
+    fish_add_path "$PNPM_HOME"
 end
-# pnpm end
 
 # perl local::lib
 eval (perl -I$HOME/.perl5/lib/perl5 -Mlocal::lib=$HOME/.perl5)

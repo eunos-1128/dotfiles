@@ -1,5 +1,4 @@
-set-env PATH "/home/linuxbrew/.linuxbrew/bin:/home/linuxbrew/.linuxbrew:/sbin:/usr/local/sbin:/usr/local/bin:/usr/local/games:/usr/sbin:/usr/bin:/usr/games:/sbin:/bin"
-set-env HOME "/home/uenom"
+set-env PATH $E:HOME"/.local/bin:"$E:PATH
 
 use builtin
 
@@ -7,13 +6,7 @@ use builtin
 use github.com/zzamboni/elvish-themes/chain
 chain:init
 
-# Homebrew
-sh -c '/home/linuxbrew/.linuxbrew/bin/brew shellenv > /dev/null 2>&1'
-
-# rye
-sh -c ". /home/uenom/.rye/env"
-
-screenfetch
+if (has-external screenfetch) { screenfetch }
 
 # ls aliases
 fn ls {|@a| e:ls --color=auto $@a }
