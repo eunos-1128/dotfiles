@@ -143,81 +143,57 @@ setopt extended_glob
 # ※ たとえば Ctrl-W でカーソル前の1単語を削除したとき / までで削除が止まる
 WORDCHARS='*?_-.[]~=&;!#$%^(){}<>'
 
-export PATH="/opt/programs:$PATH"
-export PATH="/home/pg01_ueno/.local/bin:$PATH"
-export PATH="/home/pl03/bin:$PATH"
 export JUPYTER_RUNTIME_DIR=/tmp
 
-# >>> mamba initialize >>>
-# !! Contents within this block are managed by 'mamba init' !!
-export MAMBA_EXE='/home/pg01_ueno.org/.local/bin/micromamba';
-export MAMBA_ROOT_PREFIX='/home/pg01_ueno.org/micromamba';
-__mamba_setup="$("$MAMBA_EXE" shell hook --shell bash --root-prefix "$MAMBA_ROOT_PREFIX" 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__mamba_setup"
-else
-    alias micromamba="$MAMBA_EXE"  # Fallback on help from mamba activate
+export PATH="$HOME/.local/bin:$PATH"
+
+if [[ -d "$HOME/.pixi/bin" ]]; then
+    export PATH="$HOME/.pixi/bin:$PATH"
 fi
-unset __mamba_setup
-# <<< mamba initialize <<<
 
-# >>> conda initialize >>>
-# !! Contents within this block are managed by 'conda init' !!
-__conda_setup="$('/home/uenom/miniconda3/bin/conda' 'shell.zsh' 'hook' 2> /dev/null)"
-if [ $? -eq 0 ]; then
-    eval "$__conda_setup"
-else
-    if [ -f "/home/uenom/miniconda3/etc/profile.d/conda.sh" ]; then
-        . "/home/uenom/miniconda3/etc/profile.d/conda.sh"
-    else
-        export PATH="/home/uenom/miniconda3/bin:$PATH"
-    fi
+if [[ -d "$HOME/.juliaup/bin" ]]; then
+    export PATH="$HOME/.juliaup/bin:$PATH"
 fi
-unset __conda_setup
 
-if [ -f "/home/uenom/miniconda3/etc/profile.d/mamba.sh" ]; then
-    . "/home/uenom/miniconda3/etc/profile.d/mamba.sh"
+if [[ -f "$HOME/.cargo/env" ]]; then
+    source "$HOME/.cargo/env"
 fi
-# <<< conda initialize <<<
 
-# >>> juliaup initialize >>>
-
-# !! Contents within this block are managed by juliaup !!
-
-case ":$PATH:" in
-    *:/home/uenom/.juliaup/bin:*)
-        ;;
-
-    *)
-        export PATH=/home/uenom/.juliaup/bin${PATH:+:${PATH}}
-        ;;
-esac
-
-# <<< juliaup initialize <<<
-
-. "$HOME/.cargo/env"
-
-export PATH="/home/uenom/ADFRsuite-1.1dev/ADFRsuite_x86_64Linux_1.1dev/ADFRsuite-1.1dev/bin:$PATH"
-source "$HOME/.rye/env"
-PATH="/home/uenom/.local/bin:$PATH"
-if [[ ! -f $HOME/.zi/bin/zi.zsh ]]; then
-  print -P "%F{33}▓▒░ %F{160}Installing (%F{33}z-shell/zi%F{160})…%f"
-  command mkdir -p "$HOME/.zi" && command chmod go-rwX "$HOME/.zi"
-  command git clone -q --depth=1 --branch "main" https://github.com/z-shell/zi "$HOME/.zi/bin" && \
-    print -P "%F{33}▓▒░ %F{34}Installation successful.%f%b" || \
-    print -P "%F{160}▓▒░ The clone has failed.%f%b"
+if [[ -n "${ADFRSUITE_HOME:-}" && -d "$ADFRSUITE_HOME/bin" ]]; then
+    export PATH="$ADFRSUITE_HOME/bin:$PATH"
 fi
-source "$HOME/.zi/bin/zi.zsh"
-autoload -Uz _zi
-(( ${+_comps} )) && _comps[zi]=_zi
-# examples here -> https://wiki.zshell.dev/ecosystem/category/-annexes
-zicompinit # <- https://wiki.zshell.dev/docs/guides/commands
 
-# local::libを使用する設定
-eval "$(perl -I$HOME/.perl5/lib/perl5 -Mlocal::lib=$HOME/.perl5)"
-export PERL_MM_OPT="INSTALL_BASE=$HOME/.perl5"
-export PERL_MB_OPT="--install_base $HOME/.perl5"
-export PERL5LIB="$HOME/.perl5/lib/perl5:$PERL5LIB"
-export PATH="$HOME/.perl5/bin:$PATH"
+if [[ -f "$HOME/.rye/env" ]]; then
+    source "$HOME/.rye/env"
+fi
 
-fastfetch
+if (( $+commands[conda] )); then
+    eval "$(conda shell.zsh hook 2>/dev/null)" || true
+elif [[ -n "${CONDA_EXE:-}" && -f "${CONDA_EXE:h:h}/etc/profile.d/conda.sh" ]]; then
+    source "${CONDA_EXE:h:h}/etc/profile.d/conda.sh"
+fi
+
+if (( $+commands[micromamba] )); then
+    eval "$(micromamba shell hook --shell zsh 2>/dev/null)" || true
+elif [[ -f "$HOME/micromamba/etc/profile.d/mamba.sh" ]]; then
+    source "$HOME/micromamba/etc/profile.d/mamba.sh"
+fi
+
+if [[ -f "$HOME/.zi/bin/zi.zsh" ]]; then
+    source "$HOME/.zi/bin/zi.zsh"
+    autoload -Uz _zi
+    (( ${+_comps} )) && _comps[zi]=_zi
+    zicompinit
+fi
+
+if command -v perl >/dev/null 2>&1 && [[ -d "$HOME/.perl5/lib/perl5" ]]; then
+    eval "$(perl -I"$HOME/.perl5/lib/perl5" -Mlocal::lib="$HOME/.perl5")"
+    export PERL_MM_OPT="INSTALL_BASE=$HOME/.perl5"
+    export PERL_MB_OPT="--install_base $HOME/.perl5"
+    export PERL5LIB="$HOME/.perl5/lib/perl5:${PERL5LIB:-}"
+    export PATH="$HOME/.perl5/bin:$PATH"
+fi
+
+if (( $+commands[fastfetch] )); then
+    fastfetch
+fi
