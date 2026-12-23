@@ -24,7 +24,7 @@ The installer creates the expected symlinks in `$HOME` and backs up existing reg
 
 Use `./install.sh --check` to show missing or outdated links without changing anything.
 
-Run `python3 -m unittest discover -s tests` to test the installer's check mode in a temporary home directory.
+Run `python3 -m unittest discover -s tests` to test the installer's check mode and Fish configuration in temporary home directories. Fish tests require Fish to be installed.
 
 Machine-specific tools are loaded only when they are installed. Examples include Conda, Mamba, Juliaup, Cargo, Pixi, and fastfetch.
 
