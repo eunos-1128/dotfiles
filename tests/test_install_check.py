@@ -61,6 +61,20 @@ class InstallCheckTests(unittest.TestCase):
         self.assertIn("Dotfiles links are up to date.", result.stdout)
         self.assertEqual(self.snapshot_home(), before)
 
+    def test_xdg_config_home_is_used_for_config_links(self):
+        config_home = self.home / "xdg-config"
+        self.env["XDG_CONFIG_HOME"] = str(config_home)
+
+        result = self.run_installer()
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+        for name in ("fish/config.fish", "elvish", "pixi"):
+            destination = config_home / name
+            self.assertTrue(destination.is_symlink(), destination)
+        self.assertFalse((self.home / ".config/fish/config.fish").exists())
+        self.assertFalse((self.home / ".config/elvish").exists())
+        self.assertFalse((self.home / ".config/pixi").exists())
+
     def test_incorrect_links_and_files_are_reported_without_changes(self):
         install = self.run_installer()
         self.assertEqual(install.returncode, 0, install.stderr)

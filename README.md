@@ -28,11 +28,13 @@ Run `python3 -m unittest discover -s tests` to test the installer's check mode a
 
 Machine-specific tools are loaded only when they are installed. Examples include Conda, Mamba, Juliaup, Cargo, Pixi, and fastfetch.
 
+The installer uses `$XDG_CONFIG_HOME` for XDG configuration links, defaulting to `~/.config`.
+
 Machine-specific shell settings can be kept outside this repository:
 
 - Bash: `~/.bashrc.local`
 - Zsh: `~/.zshrc.local`
-- Fish: `~/.config/fish/config.local.fish`
+- Fish: `$XDG_CONFIG_HOME/fish/config.local.fish` (defaults to `~/.config/fish/config.local.fish`)
 
 ## Usage in GitHub Codespaces
 

@@ -3,6 +3,7 @@
 set -euo pipefail
 
 DOTFILES_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+XDG_CONFIG_HOME="${XDG_CONFIG_HOME:-$HOME/.config}"
 BACKUP_SUFFIX="$(date '+%Y%m%d-%H%M%S')"
 CHECK_ONLY=false
 CHECK_FAILED=false
@@ -83,9 +84,9 @@ link_file "$DOTFILES_DIR/bash/bashrc" "$HOME/.bashrc"
 link_file "$DOTFILES_DIR/bash/bash_profile" "$HOME/.bash_profile"
 link_file "$DOTFILES_DIR/bash/funcrc" "$HOME/.bash_functions"
 link_file "$DOTFILES_DIR/zsh/zshrc" "$HOME/.zshrc"
-link_file "$DOTFILES_DIR/fish/config.fish" "$HOME/.config/fish/config.fish"
-link_directory "$DOTFILES_DIR/elvish" "$HOME/.config/elvish"
-link_file "$DOTFILES_DIR/xonsh/xonshrc" "$HOME/.config/xonsh/xonshrc"
+link_file "$DOTFILES_DIR/fish/config.fish" "$XDG_CONFIG_HOME/fish/config.fish"
+link_directory "$DOTFILES_DIR/elvish" "$XDG_CONFIG_HOME/elvish"
+link_file "$DOTFILES_DIR/xonsh/xonshrc" "$XDG_CONFIG_HOME/xonsh/xonshrc"
 
 # Editors
 link_file "$DOTFILES_DIR/vim/vimrc" "$HOME/.vimrc"
@@ -100,7 +101,7 @@ link_file "$DOTFILES_DIR/git/gitconfig" "$HOME/.gitconfig"
 link_file "$DOTFILES_DIR/git/gitignore" "$HOME/.gitignore"
 link_file "$DOTFILES_DIR/mercurial/hgignore" "$HOME/.hgignore"
 link_file "$DOTFILES_DIR/conda/condarc" "$HOME/.condarc"
-link_directory "$DOTFILES_DIR/pixi" "$HOME/.config/pixi"
+link_directory "$DOTFILES_DIR/pixi" "$XDG_CONFIG_HOME/pixi"
 
 # Terminal and network tools
 link_file "$DOTFILES_DIR/tmux/tmux.conf" "$HOME/.tmux.conf"
@@ -116,10 +117,9 @@ if [[ "$(uname -s)" == "Darwin" ]]; then
         "$HOME/Library/Application Support/Code - Insiders/User"
     )
 else
-    xdg_config_home="${XDG_CONFIG_HOME:-$HOME/.config}"
     vscode_config_dirs=(
-        "$xdg_config_home/Code/User"
-        "$xdg_config_home/Code - Insiders/User"
+        "$XDG_CONFIG_HOME/Code/User"
+        "$XDG_CONFIG_HOME/Code - Insiders/User"
     )
 fi
 for vscode_config_dir in "${vscode_config_dirs[@]}"; do

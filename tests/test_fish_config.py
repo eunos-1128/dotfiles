@@ -65,6 +65,34 @@ class FishConfigTests(unittest.TestCase):
         self.assertEqual(noninteractive.returncode, 0, noninteractive.stderr)
         self.assertNotIn("fastfetch-ran", noninteractive.stdout)
 
+    def test_local_config_uses_xdg_config_home(self):
+        config_home = Path(self.env["XDG_CONFIG_HOME"])
+        fish_config = config_home / "fish"
+        fish_config.mkdir(parents=True)
+        (fish_config / "config.local.fish").write_text(
+            "set -g DOTFILES_LOCAL_CONFIG_LOADED yes\n"
+        )
+
+        result = self.run_fish(
+            f'source "{CONFIG}"; test "$DOTFILES_LOCAL_CONFIG_LOADED" = yes'
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+
+    def test_empty_xdg_config_home_falls_back_to_default(self):
+        self.env["XDG_CONFIG_HOME"] = ""
+        fish_config = self.home / ".config" / "fish"
+        fish_config.mkdir(parents=True)
+        (fish_config / "config.local.fish").write_text(
+            "set -g DOTFILES_LOCAL_CONFIG_LOADED yes\n"
+        )
+
+        result = self.run_fish(
+            f'source "{CONFIG}"; test "$DOTFILES_LOCAL_CONFIG_LOADED" = yes'
+        )
+
+        self.assertEqual(result.returncode, 0, result.stderr)
+
 
 if __name__ == "__main__":
     unittest.main()
